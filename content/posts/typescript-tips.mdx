@@ -1,0 +1,125 @@
+---
+title: "TypeScript 实用技巧合集"
+date: "2026-03-30"
+description: "收集日常开发中最实用的 TypeScript 技巧，提升代码质量和开发效率"
+category: "编程语言"
+tags: ["TypeScript", "JavaScript", "类型系统"]
+---
+
+# TypeScript 实用技巧合集
+
+在日常开发中，掌握一些 TypeScript 的实用技巧可以大大提升开发效率和代码质量。
+
+## 1. 类型守卫
+
+使用类型守卫来缩小类型范围：
+
+```typescript
+function isString(value: unknown): value is string {
+  return typeof value === 'string';
+}
+
+function printLength(value: string | number) {
+  if (isString(value)) {
+    console.log(value.length); // value 被推断为 string
+  }
+}
+```
+
+## 2. 实用类型工具
+
+TypeScript 内置了很多实用的类型工具：
+
+```typescript
+// Partial - 将所有属性变为可选
+type PartialUser = Partial<User>;
+
+// Pick - 选择特定属性
+type UserName = Pick<User, 'name'>;
+
+// Omit - 排除特定属性
+type UserWithoutId = Omit<User, 'id'>;
+
+// Record - 创建对象类型
+type Scores = Record<string, number>;
+```
+
+## 3. 泛型约束
+
+使用泛型约束来限制类型参数：
+
+```typescript
+interface HasLength {
+  length: number;
+}
+
+function logLength<T extends HasLength>(value: T): T {
+  console.log(value.length);
+  return value;
+}
+
+logLength('hello'); // ✅
+logLength([1, 2, 3]); // ✅
+logLength(123); // ❌
+```
+
+## 4. 条件类型
+
+根据条件推断类型：
+
+```typescript
+type IsArray<T> = T extends any[] ? true : false;
+
+type A = IsArray<string[]>; // true
+type B = IsArray<string>; // false
+```
+
+## 5. 映射类型
+
+基于现有类型创建新类型：
+
+```typescript
+type Readonly<T> = {
+  readonly [P in keyof T]: T[P];
+};
+
+type Nullable<T> = {
+  [P in keyof T]: T[P] | null;
+};
+```
+
+## 6. 模板字面类型
+
+使用字符串模板创建类型：
+
+```typescript
+type EventName = `on${Capitalize<string>}`;
+
+type ClickEvent = `onClick`; // ✅
+type HoverEvent = `onHover`; // ✅
+type InvalidEvent = `click`; // ❌
+```
+
+## 7. 满足操作符 (satisfies)
+
+TypeScript 4.9+ 的新特性：
+
+```typescript
+type Colors = 'red' | 'green' | 'blue';
+
+const palette = {
+  red: '#ff0000',
+  green: '#00ff00',
+  blue: '#0000ff',
+} satisfies Record<Colors, string>;
+
+// palette.red 仍然是具体的字符串字面量类型
+```
+
+## 总结
+
+掌握这些 TypeScript 技巧，可以让你的代码更加类型安全、易于维护。记住，类型系统是你的朋友，不是敌人！
+
+---
+
+你还知道哪些实用的 TypeScript 技巧？欢迎分享！

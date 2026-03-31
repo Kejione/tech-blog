@@ -1,0 +1,94 @@
+---
+title: "Next.js 14 App Router 完全指南"
+date: "2026-03-31"
+description: "深入理解 Next.js 14 的 App Router，从基础概念到高级用法，帮你快速上手新一代 React 框架"
+category: "前端开发"
+tags: ["Next.js", "React", "App Router"]
+---
+
+# Next.js 14 App Router 完全指南
+
+Next.js 14 带来了全新的 App Router，基于 React Server Components 构建，提供了更好的性能和开发体验。
+
+## 为什么选择 App Router？
+
+App Router 相比传统的 Pages Router 有以下优势：
+
+- **服务端组件优先** - 默认使用 Server Components，减少客户端 JavaScript 体积
+- **嵌套布局** - 支持组件化的布局系统
+- **数据获取简化** - 直接在组件中使用 async/await
+- **流式渲染** - 支持 Suspense 和流式 HTML
+
+## 项目结构
+
+```
+app/
+├── layout.tsx      # 根布局
+├── page.tsx        # 首页
+├── blog/
+│   ├── page.tsx    # 博客列表
+│   └── [slug]/
+│       └── page.tsx # 文章详情
+└── about/
+    └── page.tsx    # 关于页面
+```
+
+## 核心概念
+
+### 1. Server Components
+
+默认情况下，app 目录中的所有组件都是 Server Components：
+
+```tsx
+// 服务端组件 - 可以直接访问数据库、文件系统等
+export default async function Page() {
+  const data = await fetchData();
+  return <div>{data}</div>;
+}
+```
+
+### 2. Client Components
+
+需要使用交互功能时，添加 `'use client'` 指令：
+
+```tsx
+'use client';
+
+import { useState } from 'react';
+
+export default function Counter() {
+  const [count, setCount] = useState(0);
+  return <button onClick={() => setCount(count + 1)}>{count}</button>;
+}
+```
+
+### 3. 数据获取
+
+直接在 Server Components 中使用 async/await：
+
+```tsx
+async function getData() {
+  const res = await fetch('https://api.example.com/data');
+  return res.json();
+}
+
+export default async function Page() {
+  const data = await getData();
+  return <main>{/* render data */}</main>;
+}
+```
+
+## 最佳实践
+
+1. **尽可能使用 Server Components** - 减少客户端 JavaScript
+2. **合理使用 Suspense** - 实现流式渲染和加载状态
+3. **使用 generateStaticParams** - 静态生成动态路由
+4. **优化图片** - 使用 next/image 组件
+
+## 总结
+
+Next.js 14 App Router 代表了 React 开发的未来方向。掌握这些概念，你将能够构建更快、更现代的 Web 应用。
+
+---
+
+希望这篇指南对你有帮助！欢迎在评论区分享你的想法。

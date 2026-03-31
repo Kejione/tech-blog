@@ -1,0 +1,192 @@
+---
+title: "Vercel 部署完整教程"
+date: "2026-03-29"
+description: "从零开始学习如何在 Vercel 上部署 Next.js 应用，包括自定义域名、环境变量、CI/CD 等完整流程"
+category: "部署运维"
+tags: ["Vercel", "部署", "CI/CD", "Next.js"]
+---
+
+# Vercel 部署完整教程
+
+Vercel 是部署 Next.js 应用的最佳平台，提供零配置部署、自动 HTTPS、全球 CDN 等强大功能。
+
+## 快速开始
+
+### 1. 安装 Vercel CLI
+
+```bash
+npm i -g vercel
+```
+
+### 2. 登录账号
+
+```bash
+vercel login
+```
+
+### 3. 部署项目
+
+在项目根目录运行：
+
+```bash
+vercel
+```
+
+按照提示操作即可完成首次部署。
+
+## 部署流程
+
+### 方式一：Git 集成（推荐）
+
+1. 将代码推送到 GitHub/GitLab/Bitbucket
+2. 在 Vercel 官网导入项目
+3. 连接 Git 仓库
+4. 配置构建设置（通常自动识别）
+5. 点击 Deploy
+
+**优势**：每次 push 自动部署，支持预览部署
+
+### 方式二：CLI 部署
+
+```bash
+# 开发环境预览
+vercel --dev
+
+# 生产环境部署
+vercel --prod
+```
+
+## 环境变量配置
+
+### 本地环境变量
+
+创建 `.env.local` 文件：
+
+```env
+DATABASE_URL=postgresql://...
+API_KEY=your-api-key
+```
+
+### Vercel 环境变量
+
+1. 进入项目设置
+2. 选择 Environment Variables
+3. 添加变量并选择环境（Production/Preview/Development）
+
+## 自定义域名
+
+1. 在项目设置中选择 Domains
+2. 添加你的域名
+3. 按照提示配置 DNS 记录
+
+```
+类型    名称              内容
+A       @               76.76.21.21
+CNAME   www             cname.vercel-dns.com
+```
+
+## 构建配置
+
+创建 `vercel.json` 自定义构建：
+
+```json
+{
+  "buildCommand": "npm run build",
+  "outputDirectory": ".next",
+  "devCommand": "npm run dev",
+  "framework": "nextjs"
+}
+```
+
+## CI/CD 最佳实践
+
+### 预览部署
+
+每次 PR 自动创建预览部署，方便代码审查：
+
+```yaml
+# .github/workflows/preview.yml
+name: Vercel Preview
+on: [pull_request]
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v2
+      - uses: amondnet/vercel-action@v20
+        with:
+          vercel-token: ${{ secrets.VERCEL_TOKEN }}
+          vercel-org-id: ${{ secrets.ORG_ID }}
+          vercel-project-id: ${{ secrets.PROJECT_ID }}
+```
+
+### 生产部署
+
+```bash
+# 推送主分支自动部署到生产
+git push origin main
+```
+
+## 性能优化
+
+### 1. 启用边缘函数
+
+```typescript
+export const config = {
+  runtime: 'edge',
+};
+```
+
+### 2. 配置 ISR
+
+```typescript
+export async function generateStaticParams() {
+  // ...
+}
+
+export const revalidate = 3600; // 每小时重新验证
+```
+
+### 3. 图片优化
+
+使用 next/image 自动优化图片：
+
+```tsx
+import Image from 'next/image';
+
+<Image
+  src="/photo.jpg"
+  alt="Description"
+  width={800}
+  height={600}
+  priority
+/>
+```
+
+## 监控和分析
+
+- **Vercel Analytics** - 实时性能监控
+- **Vercel Speed Insights** - Core Web Vitals 分析
+- **日志** - 在 Dashboard 查看函数日志
+
+## 常见问题
+
+### 构建失败
+
+检查 `.vercelignore` 排除不必要文件，确保构建命令正确。
+
+### 环境变量未生效
+
+确保变量在正确的环境（Production/Preview）中配置。
+
+### 域名不生效
+
+DNS 传播需要时间，通常 24-48 小时。
+
+## 总结
+
+Vercel 让部署变得极其简单，配合 Next.js 可以构建高性能的现代化 Web 应用。开始部署你的第一个项目吧！
+
+---
+
+有任何问题欢迎在评论区留言！
